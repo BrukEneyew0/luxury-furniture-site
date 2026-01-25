@@ -281,72 +281,18 @@ body {
         const { useState, useEffect, useMemo, useRef } = React;
         const { motion, AnimatePresence } = window.Motion || window.framerMotion || { motion: { div: 'div' }, AnimatePresence: ({children}) => children };
         
-       // 1. Your API URL from Stein
-const STEIN_URL = "https://api.steinhq.com/v1/storages/YOUR_ID/Products"; 
-const BRAND_LOGO = "https://i.ibb.co/5g87ZMM4/cropped-Deluxe-Furniture-Logo-ai.png";
+        // CUSTOM CONFIGURATION: Path to your content.json on GitHub Pages
+        const CONTENT_URL = "content.json"; 
+        const BRAND_LOGO = "https://i.ibb.co/5g87ZMM4/cropped-Deluxe-Furniture-Logo-ai.png";
 
-// 2. The Main Application Logic (The "App")
-const App = () => {
-    const [currentPage, setCurrentPage] = useState('home');
-    const [selectedProduct, setSelectedProduct] = useState(null);
-    const [products, setProducts] = useState([]);
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
-        // This function fetches your Google Sheet data automatically
-        const loadSheetData = async () => {
-            try {
-                const response = await fetch(STEIN_URL);
-                const data = await response.json();
-                
-                // This maps your sheet columns to the 3D showroom images
-                const formatted = data.map(item => ({
-                    ...item,
-                    images: {
-                        front: item.front,
-                        back: item.back,
-                        left: item.left,
-                        right: item.right
-                    }
-                }));
-
-                setProducts(formatted);
-                setLoading(false);
-            } catch (err) {
-                console.error("Failed to load inventory:", err);
-                setLoading(false);
-            }
+        const Icon = ({ name, size = 20, className = "" }) => {
+            useEffect(() => {
+                if (window.lucide) {
+                    lucide.createIcons();
+                }
+            }, [name]);
+            return <i data-lucide={name} style={{ width: size, height: size }} className={className}></i>;
         };
-        loadSheetData();
-    }, []);
-
-    if (loading) return <div className="bg-black text-emerald-500 h-screen flex items-center justify-center font-mono uppercase tracking-widest animate-pulse">Initializing Luxury...</div>;
-
-    // Use the first item in your sheet as the "Featured" item for the home page
-    const featuredItem = products[0] || {};
-
-    return (
-        <div className="bg-obsidian min-h-screen">
-            <Navbar currentPage={currentPage} setCurrentPage={setCurrentPage} />
-            <AnimatePresence mode="wait">
-                {currentPage === 'home' && (
-                    <HomePage setCurrentPage={setCurrentPage} featured={featuredItem} />
-                )}
-                {currentPage === 'products' && (
-                    <ProductsPage 
-                        onProductSelect={(p) => { setSelectedProduct(p); setCurrentPage('showroom'); }} 
-                        inventory={products} 
-                    />
-                )}
-                {currentPage === 'showroom' && (
-                    <ShowroomPage product={selectedProduct} setCurrentPage={setCurrentPage} />
-                )}
-                {/* ... keep your other pages here ... */}
-            </AnimatePresence>
-            <Footer setCurrentPage={setCurrentPage} />
-        </div>
-    );
-};
 
         const Navbar = ({ currentPage, setCurrentPage }) => {
             const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
